@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Triangle Bookings - Movie Ticket Booking</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        /* BookMyShow Top Navbar */
+        .navbar {
+            background-color: #333545;
+            color: #fff;
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex: 1;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            cursor: pointer;
+            letter-spacing: -0.5px;
+        }
+        .logo span {
+            color: #f84464;
+        }
+        .search-box {
+            flex: 1;
+            max-width: 420px;
+            padding: 8px 14px;
+            border-radius: 4px;
+            border: none;
+            font-size: 0.95rem;
+            outline: none;
+        }
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .city-select {
+            background-color: #222533;
+            color: #fff;
+            border: 1px solid #555;
+            padding: 7px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .btn-nav {
+            background-color: #f84464;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-nav:hover {
+            background-color: #e03554;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        .section-header h2 {
+            font-size: 1.4rem;
+            color: #222;
+        }
+        .btn-back {
+            background-color: #fff;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 7px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-back:hover {
+            background-color: #eee;
+        }
+
+        /* Page 1: Movie Grid */
+        .movie-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .movie-card {
+            background: #fff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .movie-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.14);
+        }
+        .movie-poster {
+            height: 220px;
+            background: linear-gradient(135deg, #1f2232, #3c3f58);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px;
+        }
+        .poster-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        .rating-bar {
+            background: rgba(0,0,0,0.75);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            align-self: flex-start;
+        }
+        .rating-bar span {
+            color: #f84464;
+            font-weight: bold;
+        }
+        .movie-info {
+            padding: 14px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .movie-info h3 {
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+            color: #222;
+        }
+        .movie-meta {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .movie-price {
+            font-weight: 700;
+            color: #f84464;
+            font-size: 0.95rem;
+        }
+
+        /* Page 2: Language, City & Theaters */
+        .movie-banner {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            margin-bottom: 20px;
+        }
+        .movie-banner h2 {
+            font-size: 1.6rem;
+            margin-bottom: 6px;
+        }
+        .pill-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+            margin-bottom: 18px;
+        }
+        .pill {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 7px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #333;
+        }
+        .pill.selected {
+            background: #f84464;
+            color: #fff;
+            border-color: #f84464;
+            font-weight: 600;
+        }
+        .theater-card {
+            background: #fff;
+            padding: 18px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+        .theater-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #222;
+        }
+        .theater-area {
+            font-size: 0.85rem;
+            color: #777;
+        }
+        .showtimes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .time-btn {
+            background: #fff;
+            color: #2e7d32;
+            border: 1px solid #2e7d32;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .time-btn:hover {
+            background: #2e7d32;
+            color: #fff;
+        }
+
+        /* Page 3: Seat Selection */
+        .seat-container {
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .screen-bar {
+            background: #e0e0e0;
+            color: #555;
+            width: 65%;
+            margin: 10px auto 26px;
+            padding: 6px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            font-weight: 700;
+        }
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            max-width: 440px;
+            margin: 0 auto 20px;
+        }
+        .seat {
+            background: #fff;
+            color: #2e7d32;
+            border: 1px solid #2e7d32;
+            padding: 9px 0;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .seat.selected {
+            background: #2e7d32;
+            color: #fff;
+        }
+        .seat.booked {
+            background: #ddd;
+            color: #999;
+            border-color: #ccc;
+            cursor: not-allowed;
+        }
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            color: #555;
+        }
+        .legend-box {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 5px;
+        }
+        .booking-bar {
+            border-top: 1px solid #eee;
+            padding-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .booking-bar input {
+            padding: 10px 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            min-width: 220px;
+        }
+        .btn-pay {
+            background: #f84464;
+            color: #fff;
+            border: none;
+            padding: 11px 24px;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .btn-pay:hover {
+            background: #e03554;
+        }
+        .error-msg {
+            color: #c62828;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Page 4: Bookings */
+        .bookings-card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow-x: auto;
+        }
+        .success-banner {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #a5d6a7;
+            padding: 14px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            display: none;
+            font-weight: 600;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            color: #666;
+            font-weight: 600;
+        }
+        .btn-cancel {
+            background: #eee;
+            color: #333;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .btn-cancel:hover {
+            background: #f84464;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Navbar -->
+<nav class="navbar">
+    <div class="nav-left">
+        <div class="logo" onclick="showPage('page-home')">Triangle <span>Bookings</span></div>
+        <input type="text" id="searchInput" class="search-box" placeholder="Search for Movies..." oninput="filterMovies()">
+    </div>
+    <div class="nav-right">
+        <select id="navCitySelect" class="city-select" onchange="onNavCityChange()">
+            <option value="Mumbai">Mumbai</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Hyderabad">Hyderabad</option>
+            <option value="Chennai">Chennai</option>
+        </select>
+        <button class="btn-nav" onclick="openBookingsPage()">My Bookings</button>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- PAGE 1: Home / Movie Selection & Search -->
+    <div id="page-home" class="page active">
+        <div class="section-header" style="flex-wrap:wrap; gap:12px;">
+            <h2>Recommended Movies (2026)</h2>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <select id="filterLanguage" class="city-select" style="background:#fff; color:#333; border:1px solid #ccc;" onchange="filterMovies()">
+                    <option value="All">All Languages</option>
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Tamil">Tamil</option>
+                    <option value="Telugu">Telugu</option>
+                    <option value="Kannada">Kannada</option>
+                </select>
+                <select id="filterCategory" class="city-select" style="background:#fff; color:#333; border:1px solid #ccc;" onchange="filterMovies()">
+                    <option value="All">All Categories</option>
+                    <option value="Action">Action</option>
+                    <option value="Sci-Fi">Sci-Fi</option>
+                    <option value="Adventure">Adventure</option>
+                    <option value="Drama">Drama</option>
+                    <option value="Animation">Animation</option>
+                    <option value="Thriller">Thriller</option>
+                </select>
+                <select id="sortRating" class="city-select" style="background:#fff; color:#333; border:1px solid #ccc;" onchange="filterMovies()">
+                    <option value="default">Sort: Default</option>
+                    <option value="high">Rating: High to Low</option>
+                    <option value="low">Rating: Low to High</option>
+                </select>
+            </div>
+        </div>
+        <div id="movieGrid" class="movie-grid">Loading movies...</div>
+    </div>
+
+    <!-- PAGE 2: Language, City & Theater Selection -->
+    <div id="page-theaters" class="page">
+        <div class="section-header">
+            <h2>Select Language, City & Showtime</h2>
+            <button class="btn-back" onclick="showPage('page-home')">&larr; Back to Movies</button>
+        </div>
+
+        <div class="movie-banner">
+            <h2 id="selectedMovieTitle">Movie Title</h2>
+            <p id="selectedMovieMeta" style="color:#666; font-size:0.95rem;"></p>
+
+            <div style="margin-top:16px;">
+                <strong>1. Select Language:</strong>
+                <div id="languagePills" class="pill-group"></div>
+            </div>
+
+            <div>
+                <strong>2. Select City:</strong>
+                <div id="cityPills" class="pill-group"></div>
+            </div>
+        </div>
+
+        <h3 style="margin-bottom:12px;">Theaters in <span id="currentCityLabel">Mumbai</span></h3>
+        <div id="theaterList"></div>
+    </div>
+
+    <!-- PAGE 3: Seat Selection & Booking Page -->
+    <div id="page-seats" class="page">
+        <div class="section-header">
+            <div>
+                <h2 id="seatPageMovie">Movie</h2>
+                <p id="seatPageDetails" style="color:#666; font-size:0.9rem;"></p>
+            </div>
+            <button class="btn-back" onclick="showPage('page-theaters')">&larr; Change Showtime</button>
+        </div>
+
+        <div class="seat-container">
+            <div id="seatRemainingBanner" style="margin-bottom:12px; font-size:0.95rem; color:#333;"></div>
+            <div class="screen-bar">ALL EYES THIS WAY PLEASE</div>
+            <div id="seatGrid" class="seat-grid"></div>
+
+            <div class="legend">
+                <span><i class="legend-box" style="border:1px solid #2e7d32;"></i> Available</span>
+                <span><i class="legend-box" style="background:#2e7d32;"></i> Selected</span>
+                <span><i class="legend-box" style="background:#ddd;"></i> Booked</span>
+            </div>
+
+            <form id="bookingForm" class="booking-bar">
+                <div style="text-align:left;">
+                    <div>Seats: <strong id="selectedSeatsText">None</strong></div>
+                    <div>Total: <strong id="totalPriceText">₹0.00</strong></div>
+                </div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <input type="text" id="customerName" placeholder="Enter your name" required>
+                    <button type="submit" class="btn-pay">Pay & Book</button>
+                </div>
+            </form>
+            <div id="seatError" class="error-msg"></div>
+        </div>
+    </div>
+
+    <!-- PAGE 4: My Bookings & Confirmation -->
+    <div id="page-bookings" class="page">
+        <div class="section-header">
+            <h2>My Bookings</h2>
+            <button class="btn-back" onclick="showPage('page-home')">&larr; Book Another Movie</button>
+        </div>
+        <div id="bookingSuccessBanner" class="success-banner"></div>
+        <div class="bookings-card">
+            <table>
+                <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Name</th>
+                    <th>Movie</th>
+                    <th>Language</th>
+                    <th>City & Theater</th>
+                    <th>Showtime</th>
+                    <th>Seats</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+                <tbody id="bookingsBody">
+                <tr><td colspan="9" style="color:#888;">No bookings yet.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const cities = ["Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai"];
+    const rows = ['A', 'B', 'C', 'D', 'E'];
+    const cols = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    let allMovies = [];
+    let selectedMovie = null;
+    let selectedLanguage = null;
+    let selectedCity = "Mumbai";
+    let selectedTheater = null;
+    let selectedShowtime = null;
+    let bookedSeats = [];
+    let selectedSeats = [];
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        window.scrollTo(0, 0);
+    }
+
+    async function loadMovies() {
+        const res = await fetch('/api/movies');
+        allMovies = await res.json();
+        renderMovies(allMovies);
+    }
+
+    function getMoviePosterSvg(movie) {
+        const themes = [
+            ['#1a1a2e', '#e94560', '2026 SCI-FI'],
+            ['#0f3460', '#f39c12', '2026 EPIC'],
+            ['#2c003e', '#ff6f00', '2026 DRAMA'],
+            ['#0b2545', '#00b4d8', '2026 GALAXY'],
+            ['#1b4332', '#ffd166', '2026 FAMILY'],
+            ['#3c096c', '#ff4d6d', '2026 HERO'],
+            ['#212529', '#dc2f02', '2026 THRILLER'],
+            ['#14213d', '#fca311', '2026 ACTION']
+        ];
+        const t = themes[(movie.id - 1) % themes.length];
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="360" viewBox="0 0 300 360">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="${t[0]}"/><stop offset="100%" stop-color="${t[1]}"/>
+            </linearGradient></defs>
+            <rect width="300" height="360" fill="url(#g)"/>
+            <circle cx="240" cy="70" r="90" fill="rgba(255,255,255,0.08)"/>
+            <circle cx="60" cy="290" r="110" fill="rgba(0,0,0,0.18)"/>
+            <rect x="20" y="20" width="110" height="26" rx="4" fill="rgba(0,0,0,0.55)"/>
+            <text x="30" y="38" fill="#fff" font-family="Arial,sans-serif" font-size="12" font-weight="bold">${t[2]}</text>
+            <text x="20" y="290" fill="#fff" font-family="Arial,sans-serif" font-size="22" font-weight="bold">${movie.title.replace(/&/g,'&amp;')}</text>
+            <text x="20" y="320" fill="rgba(255,255,255,0.85)" font-family="Arial,sans-serif" font-size="13">${movie.genre}</text>
+        </svg>`;
+        return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function renderMovies(list) {
+        const grid = document.getElementById('movieGrid');
+        grid.innerHTML = '';
+        if (list.length === 0) {
+            grid.innerHTML = '<p style="color:#777;">No movies found matching your search.</p>';
+            return;
+        }
+        list.forEach(movie => {
+            const card = document.createElement('div');
+            card.className = 'movie-card';
+            const fallbackSvg = getMoviePosterSvg(movie);
+            card.innerHTML = `
+                <div class="movie-poster" style="position:relative; padding:0; overflow:hidden;">
+                    <img src="${movie.posterUrl || fallbackSvg}" alt="${movie.title}"
+                         onerror="this.onerror=null; this.src='${fallbackSvg}';"
+                         style="width:100%; height:100%; object-fit:cover; display:block;">
+                    <div class="rating-bar" style="position:absolute; bottom:10px; left:10px;"><span>&#9733;</span> ${movie.rating}</div>
+                </div>
+                <div class="movie-info">
+                    <div>
+                        <h3>${movie.title}</h3>
+                        <p class="movie-meta">${movie.genre} &bull; ${movie.duration}</p>
+                        <p class="movie-meta">${movie.languages.join(', ')}</p>
+                    </div>
+                    <div class="movie-price">₹${movie.price.toFixed(0)}</div>
+                </div>
+            `;
+            card.onclick = () => openTheaterPage(movie);
+            grid.appendChild(card);
+        });
+    }
+
+    function filterMovies() {
+        const query = document.getElementById('searchInput').value.toLowerCase();
+        const lang = document.getElementById('filterLanguage').value;
+        const cat = document.getElementById('filterCategory').value;
+        const sort = document.getElementById('sortRating').value;
+
+        let filtered = allMovies.filter(m => {
+            const matchesQuery = m.title.toLowerCase().includes(query) ||
+                m.genre.toLowerCase().includes(query) ||
+                m.languages.some(l => l.toLowerCase().includes(query));
+            const matchesLang = lang === 'All' || m.languages.includes(lang);
+            const matchesCat = cat === 'All' || m.genre.toLowerCase().includes(cat.toLowerCase());
+            return matchesQuery && matchesLang && matchesCat;
+        });
+
+        if (sort === 'high') {
+            filtered.sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating));
+        } else if (sort === 'low') {
+            filtered.sort((a, b) => parseFloat(a.rating) - parseFloat(b.rating));
+        }
+
+        showPage('page-home');
+        renderMovies(filtered);
+    }
+
+    function onNavCityChange() {
+        selectedCity = document.getElementById('navCitySelect').value;
+        if (document.getElementById('page-theaters').classList.contains('active')) {
+            renderCityPills();
+            loadTheaters();
+        }
+    }
+
+    function openTheaterPage(movie) {
+        selectedMovie = movie;
+        selectedLanguage = movie.languages[0];
+        document.getElementById('selectedMovieTitle').textContent = movie.title;
+        document.getElementById('selectedMovieMeta').textContent =
+            `${movie.genre} | ${movie.duration} | Rating: ${movie.rating} | Ticket: ₹${movie.price}`;
+
+        renderLanguagePills();
+        renderCityPills();
+        loadTheaters();
+        showPage('page-theaters');
+    }
+
+    function renderLanguagePills() {
+        const container = document.getElementById('languagePills');
+        container.innerHTML = '';
+        selectedMovie.languages.forEach(lang => {
+            const btn = document.createElement('button');
+            btn.className = 'pill' + (lang === selectedLanguage ? ' selected' : '');
+            btn.textContent = lang;
+            btn.onclick = () => {
+                selectedLanguage = lang;
+                renderLanguagePills();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    function renderCityPills() {
+        const container = document.getElementById('cityPills');
+        container.innerHTML = '';
+        cities.forEach(city => {
+            const btn = document.createElement('button');
+            btn.className = 'pill' + (city === selectedCity ? ' selected' : '');
+            btn.textContent = city;
+            btn.onclick = () => {
+                selectedCity = city;
+                document.getElementById('navCitySelect').value = city;
+                renderCityPills();
+                loadTheaters();
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    async function loadTheaters() {
+        document.getElementById('currentCityLabel').textContent = selectedCity;
+        const url = `/api/theaters?city=${encodeURIComponent(selectedCity)}&movieId=${selectedMovie.id}&language=${encodeURIComponent(selectedLanguage)}`;
+        const res = await fetch(url);
+        const theaters = await res.json();
+
+        const list = document.getElementById('theaterList');
+        list.innerHTML = '';
+        theaters.forEach(t => {
+            const card = document.createElement('div');
+            card.className = 'theater-card';
+
+            const info = document.createElement('div');
+            info.innerHTML = `<div class="theater-name">${t.name}</div><div class="theater-area">${t.area}</div>`;
+
+            const times = document.createElement('div');
+            times.className = 'showtimes';
+            t.showtimes.forEach(st => {
+                const btn = document.createElement('button');
+                btn.className = 'time-btn';
+                btn.innerHTML = `${st.time}<br><small style="font-weight:normal; font-size:0.75rem;">${st.remaining}/40 left</small>`;
+                btn.onclick = () => openSeatPage(t.name, st.time);
+                times.appendChild(btn);
+            });
+
+            card.appendChild(info);
+            card.appendChild(times);
+            list.appendChild(card);
+        });
+    }
+
+    async function openSeatPage(theaterName, showtime) {
+        selectedTheater = theaterName;
+        selectedShowtime = showtime;
+        selectedSeats = [];
+        document.getElementById('seatError').textContent = '';
+
+        document.getElementById('seatPageMovie').textContent = `${selectedMovie.title} (${selectedLanguage})`;
+        document.getElementById('seatPageDetails').textContent =
+            `${selectedTheater}, ${selectedCity} | ${selectedShowtime}`;
+
+        await loadSeats();
+        updateSeatSummary();
+        showPage('page-seats');
+    }
+
+    async function loadSeats() {
+        const url = `/api/seats?movieId=${selectedMovie.id}&city=${encodeURIComponent(selectedCity)}`
+            + `&theater=${encodeURIComponent(selectedTheater)}&language=${encodeURIComponent(selectedLanguage)}`
+            + `&showtime=${encodeURIComponent(selectedShowtime)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        bookedSeats = data.bookedSeats || [];
+        renderSeats();
+    }
+
+    function renderSeats() {
+        const grid = document.getElementById('seatGrid');
+        grid.innerHTML = '';
+        const availableList = [];
+        rows.forEach(r => {
+            cols.forEach(c => {
+                const code = r + c;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'seat';
+                btn.textContent = code;
+                if (bookedSeats.includes(code)) {
+                    btn.classList.add('booked');
+                    btn.disabled = true;
+                } else {
+                    availableList.push(code);
+                    if (selectedSeats.includes(code)) {
+                        btn.classList.add('selected');
+                    }
+                    btn.onclick = () => toggleSeat(code);
+                }
+                grid.appendChild(btn);
+            });
+        });
+        document.getElementById('seatRemainingBanner').innerHTML =
+            `<strong>Seats Remaining:</strong> ${availableList.length} / 40 &nbsp;|&nbsp; ` +
+            `<span style="color:#666; font-size:0.85rem;">Available: ${availableList.join(', ')}</span>`;
+    }
+
+    function toggleSeat(code) {
+        if (selectedSeats.includes(code)) {
+            selectedSeats = selectedSeats.filter(s => s !== code);
+        } else {
+            selectedSeats.push(code);
+        }
+        renderSeats();
+        updateSeatSummary();
+    }
+
+    function updateSeatSummary() {
+        document.getElementById('selectedSeatsText').textContent =
+            selectedSeats.length > 0 ? selectedSeats.join(', ') : 'None';
+        const total = selectedMovie ? selectedSeats.length * selectedMovie.price : 0;
+        document.getElementById('totalPriceText').textContent = `₹${total.toFixed(2)}`;
+    }
+
+    document.getElementById('bookingForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const err = document.getElementById('seatError');
+        err.textContent = '';
+
+        if (selectedSeats.length === 0) {
+            err.textContent = 'Please select at least one seat.';
+            return;
+        }
+
+        const customerName = document.getElementById('customerName').value.trim();
+        const body = new URLSearchParams({
+            movieId: selectedMovie.id,
+            language: selectedLanguage,
+            city: selectedCity,
+            theater: selectedTheater,
+            showtime: selectedShowtime,
+            customerName: customerName,
+            seats: selectedSeats.join(',')
+        });
+
+        const res = await fetch('/api/book', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+        });
+        const data = await res.json();
+
+        if (res.ok) {
+            document.getElementById('customerName').value = '';
+            const banner = document.getElementById('bookingSuccessBanner');
+            banner.style.display = 'block';
+            banner.textContent = `Ticket Confirmed! Booking ID: ${data.bookingId} | ${data.movieTitle} (${data.language}) at ${data.theater}, ${data.city} | Seats: ${data.seats} | Paid: ₹${data.totalPrice.toFixed(2)}`;
+            await loadBookings();
+            showPage('page-bookings');
+        } else {
+            err.textContent = data.error || 'Booking failed.';
+        }
+    };
+
+    async function openBookingsPage() {
+        document.getElementById('bookingSuccessBanner').style.display = 'none';
+        await loadBookings();
+        showPage('page-bookings');
+    }
+
+    async function loadBookings() {
+        const res = await fetch('/api/bookings');
+        const list = await res.json();
+        const tbody = document.getElementById('bookingsBody');
+        tbody.innerHTML = '';
+
+        if (list.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="9" style="color:#888;">No bookings yet.</td></tr>';
+            return;
+        }
+
+        list.forEach(b => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${b.bookingId}</strong></td>
+                <td>${b.customerName}</td>
+                <td>${b.movieTitle}</td>
+                <td>${b.language}</td>
+                <td>${b.theater}, ${b.city}</td>
+                <td>${b.showtime}</td>
+                <td>${b.seats}</td>
+                <td>₹${b.totalPrice.toFixed(2)}</td>
+                <td><button class="btn-cancel" onclick="cancelBooking('${b.bookingId}')">Cancel</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    async function cancelBooking(bookingId) {
+        const body = new URLSearchParams({ bookingId: bookingId });
+        const res = await fetch('/api/cancel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body.toString()
+        });
+        if (res.ok) {
+            await loadBookings();
+        }
+    }
+
+    loadMovies();
+</script>
+</body>
+</html>
